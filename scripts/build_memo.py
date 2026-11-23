@@ -282,6 +282,39 @@ def add_keep_styles(root, styles):
         pp.set(q("fo", "keep-with-next"), "always")
 
 
+def add_comment_style(root, name):
+    """A flush-left, keep-with-next paragraph whose single right tab at the
+    text edge (6.2996in: A4 less the template's 1.1811in/0.7874in margins)
+    has a dotted leader — a write-in line that always ends at the margin."""
+    auto = root.find(q("office", "automatic-styles"))
+    st = etree.SubElement(auto, q("style", "style"), {
+        q("style", "name"): name,
+        q("style", "family"): "paragraph",
+        q("style", "parent-style-name"): "Standard",
+    })
+    pp = etree.SubElement(st, q("style", "paragraph-properties"), {
+        q("fo", "margin-left"): "0in",
+        q("fo", "text-align"): "start",
+        q("fo", "keep-with-next"): "always",
+    })
+    stops = etree.SubElement(pp, q("style", "tab-stops"))
+    etree.SubElement(stops, q("style", "tab-stop"), {
+        q("style", "position"): "6.29in",
+        q("style", "type"): "right",
+        q("style", "leader-style"): "dotted",
+        q("style", "leader-text"): ".",
+    })
+    etree.SubElement(st, q("style", "text-properties"), {
+        q("style", "font-name"): "TH SarabunPSK",
+        q("fo", "font-size"): "16pt",
+        q("style", "font-size-asian"): "16pt",
+        q("style", "font-name-complex"): "TH SarabunPSK1",
+        q("style", "font-size-complex"): "16pt",
+        q("fo", "font-weight"): "normal",
+        q("style", "font-weight-complex"): "normal",
+    })
+
+
 # ══════════════════════════════════════════════════════════════
 # Internal memo (บันทึกข้อความภายใน)
 # ══════════════════════════════════════════════════════════════
@@ -407,7 +440,19 @@ def build_nai(data, work_dir, numerals="arabic"):
     # ── endorsers (e.g. ผู้บังคับบัญชาขั้นต้น), each below the signer ──
     # "endorsers": [{"name": "...", "roles": ["หัวหน้าภาควิชา..."]}]; an
     # empty name leaves a dotted line to sign and fill in by hand.
+    # "comment": "ความเห็นผู้บังคับบัญชาขั้นต้น" adds that label, flush left,
+    # followed by dotted lines for the endorser's handwritten opinion, as on
+    # the faculty's ขออนุญาตไปปฏิบัติงาน memo (two signed samples, Nov 2569).
+    if any(e.get("comment") for e in data.get("endorsers", [])):
+        add_comment_style(root, "PCmtK")
     for e in data.get("endorsers", []):
+        comment = e.get("comment")
+        if comment:
+            para(body_text, "P4K")
+            for text in (comment + " ", ""):
+                cp = para(body_text, "PCmtK")
+                span(cp, "T6", text)
+                etree.SubElement(cp, q("text", "tab"))
         for _ in range(3):
             para(body_text, "P4K")
         ep = para(body_text, "PSigK")

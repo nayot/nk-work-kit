@@ -1,7 +1,7 @@
 ---
 name: thai-memo
-description: Activate this skill when the user asks to write, draft, or create a Thai official document — บันทึกข้อความ, บันทึกข้อความภายใน, หนังสือภายนอก, หนังสือราชการ, Thai government memo, Thai official letter, or any Thai administrative document, including the memos for an overseas trip (ขออนุมัติเดินทางไปต่างประเทศ, รายงานตัวกลับจากต่างประเทศ). Also activate when the user says "ร่างบันทึกข้อความ", "เขียนหนังสือ", "ขอแก้ไขเกรด" (grade correction memo), or similar Thai bureaucratic writing tasks. Also covers sending a finished PDF to BUU e-Signature (e-sign.buu.ac.th) for signing.
-version: 1.5.0
+description: Activate this skill when the user asks to write, draft, or create a Thai official document — บันทึกข้อความ, บันทึกข้อความภายใน, หนังสือภายนอก, หนังสือราชการ, Thai government memo, Thai official letter, or any Thai administrative document, including the memos for an overseas trip (ขออนุมัติเดินทางไปต่างประเทศ, รายงานตัวกลับจากต่างประเทศ) and for permission to attend a seminar, training or meeting in Thailand (ขออนุญาตไปปฏิบัติงาน). Also activate when the user says "ร่างบันทึกข้อความ", "เขียนหนังสือ", "ขอแก้ไขเกรด" (grade correction memo), or similar Thai bureaucratic writing tasks. Also covers sending a finished PDF to BUU e-Signature (e-sign.buu.ac.th) for signing.
+version: 1.6.0
 ---
 
 # Thai Official Document Skill
@@ -98,7 +98,8 @@ The name sits tight inside the brackets — `(ผู้ช่วยศาสต�
 - For formal external letters, `type = nok`; include `from_org`, `from_address`, and optionally `references` (อ้างถึง) and `enclosures`. Several items print the label once, then a numbered list (1., 2., …), so don't number them yourself.
 - Tables are optional; include only when the user provides structured data to compare.
 - **Overseas trips** (ขออนุมัติเดินทางไปปฏิบัติงาน ณ ต่างประเทศ, รายงานตัวกลับ, the trip report): read `overseas-travel.md` in this skill's folder first. It records the Faculty of Engineering guide (fields, the required urgent-measures paragraph, attachments, two signature blocks); `examples/overseas_travel_nai.json` is a worked request memo.
-- `endorsers` adds signature blocks below the signer (e.g. ผู้บังคับบัญชาขั้นต้น / หัวหน้าภาควิชา) on a `nai` memo.
+- **Permission to work off-site in Thailand** (ขออนุญาตไปปฏิบัติงาน: seminar, training, meeting elsewhere): read `permission-to-work.md` first. It records the faculty form (the request paragraph, the two expense options — ask which one — the standard 10% clause, ความเห็นผู้บังคับบัญชาขั้นต้น); `examples/permission_to_work_nai.json` is a worked memo.
+- `endorsers` adds signature blocks below the signer (e.g. ผู้บังคับบัญชาขั้นต้น / หัวหน้าภาควิชา) on a `nai` memo. An endorser's `"comment": "ความเห็นผู้บังคับบัญชาขั้นต้น"` prints that label flush left with dotted write-in lines to the margin above the signature.
 - `attachments` become a numbered list (1. 2. 3.; ๑. ๒. ๓. with `"numerals": "thai"`) at the end of the body, before คำลงท้าย.
 
 ---
