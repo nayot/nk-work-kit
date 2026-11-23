@@ -60,4 +60,11 @@ If the requester *is* the head of department, the faculty's own approver writes 
 The faculty's e-Signature copy carries the verification footer on every page; upload the memo and its
 attachments as one PDF (see the e-Signature section of `SKILL.md`).
 
+## After signing
+
+Email the department admin (Gmail draft only) with the signed PDF and the editable .odt attached, cc the head
+of department and anyone who follows it up, asking them to number it (if left blank) and route it to the
+คณบดี — "ด่วน" in the subject when the event is days away. The whole sequence, from e-Leave to this email,
+is in the `e-leave` skill under "ไปราชการ also needs a faculty memo".
+
 `examples/permission_to_work_nai.json` is a worked memo.

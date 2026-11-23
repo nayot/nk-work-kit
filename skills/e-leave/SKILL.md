@@ -2,7 +2,7 @@
 name: e-leave
 description: Activate this skill when the user wants to do anything in BUU's e-Leave system (e-leave.buu.ac.th) — "ยื่นใบลา", "ขอลา", "ลาพักผ่อน", "ลาป่วย", "ลากิจ", "ไปราชการ", "ขอไปราชการ", "ลาไปต่างประเทศ", "วันลาคงเหลือ", "เหลือวันลากี่วัน", "สถานะการลา", "ใบลาอนุมัติหรือยัง", "ยกเลิกใบลา", "submit a leave request", "take leave", "sick leave", "how many vacation days do I have left", "cancel my leave". Checks leave balance and status, and submits or cancels leave requests with evidence (ใบรับรองแพทย์, เอกสารต้นเรื่อง) attached — always showing the rendered ใบลา and waiting for the user's approval before submitting.
 allowed-tools: [Bash, Read, Write]
-version: 1.0.0
+version: 1.1.0
 ---
 
 # e-Leave — ระบบลาออนไลน์ มหาวิทยาลัยบูรพา
@@ -105,6 +105,28 @@ must be a local file path. If it is in eDoc or Drive, fetch it first (the
 `edoc-digest` skill downloads eDoc attachments to
 `~/.local/share/nk-work-kit/edoc/<date>/`). Check the file opens and is the
 right document before attaching; convert other formats to PDF.
+
+## ไปราชการ also needs a faculty memo
+
+An e-Leave ไปราชการ request records the absence; the Faculty of Engineering also wants a signed
+บันทึกข้อความ **ขออนุญาตไปปฏิบัติงาน** to the คณบดี for any seminar, training or meeting off campus
+(confirmed by Nayot, 23.11.2569). Whenever you submit a ไปราชการ request, or the user mentions one, offer
+the memo too; for a trip abroad the overseas-travel memos replace it. The full flow:
+
+1. **e-Leave** ไปราชการ with the invitation/confirmation as evidence (this skill).
+2. **Memo** with the `thai-memo` skill, following its `permission-to-work.md`: ask which expense
+   option (2 = no claim is the usual case) and whether to request a doc number or leave it blank for
+   the department admin.
+3. **Pack** the memo PDF with the same evidence into one PDF and upload it to **e-Signature**
+   (`thai-memo` skill, e-Signature section); mark it ด่วน when the event is within a few days. The user signs.
+4. **Hand-off email** (Gmail draft only) to the department admin with the signed PDF **and the editable
+   .odt** attached (both small enough to attach directly), cc the head of department and whoever follows it
+   up; ask them to number it and route it to the คณบดี, "ด่วน" in the subject if the date is close.
+5. After the user says "sent", read it back, then note in the project's handover that the admin still
+   has to process it before the event date.
+
+The same evidence PDF serves e-Leave, the memo pack and the email, so export it once
+(e.g. the confirmation email printed to PDF) and reuse it.
 
 ## Cancelling
 
