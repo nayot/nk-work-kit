@@ -2,7 +2,7 @@
 name: pending-docs
 description: Activate this skill when the user asks whether anything is waiting for them in BUU's document systems — "มีเอกสารค้างไหม", "เอกสารค้างรับ", "มีอะไรรอเซ็น", "มีหนังสือเข้าใหม่ไหม", "เช็ค eDoc", "เช็ค e-sign", "check pending documents", "anything waiting for me to sign", "what's in my inbox". Also activate when the user asks for a morning/daily summary of their BUU workload. This skill only checks and reports — it never opens, receives or signs anything.
 allowed-tools: [Bash]
-version: 1.0.1
+version: 1.0.2
 ---
 
 # เอกสารค้าง — eDoc & e-Signature

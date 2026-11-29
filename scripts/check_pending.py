@@ -64,6 +64,8 @@ HARD-WON DETAILS — do not "simplify" these away:
     instead of clicking back and forth. No frames needed on that page.
   * Login success is asserted on the post-login URL. Without that check a
     failed login walks the same code path as an empty inbox.
+  * With nothing waiting, eSign shows NO badge at all; a signed-in page
+    without one counts as 0 (the รอลงนาม sidebar link proves the sign-in).
   * eSign reuses the SAME id (`totalNotBeenSigned`) for the รอลงนาม badge and
     the เอกสารลับ badge, so each badge must be scoped to its own sidebar <li>
     or you silently read the wrong number.
@@ -326,14 +328,24 @@ async def check_esign(username: str, password: str) -> dict:
             except PwTimeout:
                 pass
 
+            # The badge only exists while something waits: with nothing to sign
+            # e-Sign renders the sidebar with no badge at all (seen 29.11.2026,
+            # รอลงนาม list "ไม่พบข้อมูล"). So a missing badge on a signed-in page
+            # means 0, not a login failure. Signed in = the รอลงนาม sidebar link
+            # is there; otherwise it is a real sign-in problem.
             sidebar = page.locator("span#totalNotBeenSigned").first
+            no_badges = False
             try:
                 await sidebar.wait_for(state="attached", timeout=8000)
             except PwTimeout:
-                await browser.close()
-                return system("eSign", 0, error=(
-                    "signed-in page has no signature badge — check "
-                    f"ESIGN_USERNAME / ESIGN_PASSWORD (landed on {page.url})"))
+                signed_in = await page.locator(
+                    'li.list-group-item a[href="https://e-sign.buu.ac.th/signDocument"]').count()
+                if not signed_in:
+                    await browser.close()
+                    return system("eSign", 0, error=(
+                        "sign-in did not reach the e-Signature page — check "
+                        f"ESIGN_USERNAME / ESIGN_PASSWORD (landed on {page.url})"))
+                no_badges = True
 
             async def badge_count(li_selector: str) -> int:
                 try:
@@ -344,11 +356,14 @@ async def check_esign(username: str, password: str) -> dict:
                 except PwTimeout:
                     return 0
 
-            pending = await badge_count(
-                'li.list-group-item:has(a[href="https://e-sign.buu.ac.th/signDocument"])')
-            secret = await badge_count(
-                'li.list-group-item:has(a[href^="https://e-sign.buu.ac.th/secretDocument/"])'
-                ":has(span#totalNotBeenSigned)")
+            if no_badges:
+                pending = secret = 0
+            else:
+                pending = await badge_count(
+                    'li.list-group-item:has(a[href="https://e-sign.buu.ac.th/signDocument"])')
+                secret = await badge_count(
+                    'li.list-group-item:has(a[href^="https://e-sign.buu.ac.th/secretDocument/"])'
+                    ":has(span#totalNotBeenSigned)")
 
             items = []
             try:
