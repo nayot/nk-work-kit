@@ -1,7 +1,7 @@
 ---
 name: thai-memo
 description: Activate this skill when the user asks to write, draft, or create a Thai official document — บันทึกข้อความ, บันทึกข้อความภายใน, หนังสือภายนอก, หนังสือราชการ, Thai government memo, Thai official letter, or any Thai administrative document, including the memos for an overseas trip (ขออนุมัติเดินทางไปต่างประเทศ, รายงานตัวกลับจากต่างประเทศ) and for permission to attend a seminar, training or meeting in Thailand (ขออนุญาตไปปฏิบัติงาน). Also activate when the user says "ร่างบันทึกข้อความ", "เขียนหนังสือ", "ขอแก้ไขเกรด" (grade correction memo), or similar Thai bureaucratic writing tasks. Also covers sending a finished PDF to BUU e-Signature (e-sign.buu.ac.th) for signing, and downloading the signed PDF afterwards ("ดาวน์โหลดเอกสารที่ลงนามแล้ว", "download the signed document from e-sign").
-version: 1.7.0
+version: 1.7.1
 ---
 
 # Thai Official Document Skill

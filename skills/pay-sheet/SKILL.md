@@ -1,7 +1,7 @@
 ---
 name: pay-sheet
 description: Turn a payment request (an email or message listing people to pay, amounts, and their PromptPay numbers or bank accounts — ค่าตอบแทนกรรมการ, ค่าตอบแทนวิทยากร, เบิกจ่ายโครงการ, "ขอให้โอนเงิน", "รบกวนโอนค่าตอบแทน") into a one-page payment sheet with a PromptPay QR per payee (amount pre-filled) that the user scans with their bank app, then turn the same sheet into the payment record — reading each transfer slip the user sends, filing it, marking the row paid with the bank's reference number, appending the slip images, and drafting the reply to whoever asked. Use when the user says "make a payment sheet", "QR codes to pay", "ทำใบโอนเงิน", "สร้าง QR โอนเงิน", "mark these as paid", "here are the slips", "file the receipts", "บันทึกการโอน", or forwards a transfer request and asks how to pay it.
-version: 1.0.0
+version: 1.0.1
 ---
 
 # Payment sheet → payment record
@@ -86,6 +86,10 @@ repo path, "git pull" if they have the repo); and that the remaining units can s
 Sign as the user's rules say. Give the draft link.
 
 ## Details worth knowing
+
+- A transfer slip shows the payment, not a receipt. When a payee cannot issue a receipt for the university's
+  claim, the payer certifies the payment on a ใบรับรองการจ่ายเงิน (`payment-certificate` skill: บ.6-2 in
+  Thailand, 34-15 abroad).
 
 - Thai QR / PromptPay payload: EMVCo merchant-presented, tag 29 with AID `A000000677010111`,
   proxy sub-tag `01` mobile (`0066` + 9 digits), `02` national/tax ID, `03` e-wallet, tag `54`

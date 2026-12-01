@@ -104,6 +104,9 @@ A form, not a memo; build it with XeLaTeX (the default document tool) using thes
 
 ## Also check
 
+- Expenses abroad without a receipt, or with one that does not meet the university's rules (local transport,
+  ticket machines, tips, no payer name): the `payment-certificate` skill fills in ใบรับรองการจ่ายเงิน form 34-15.
+
 - An overseas trip may also need a request in e-Leave (`e-leave` skill, e.g. ไปราชการต่างประเทศ or
   ลาพักผ่อนไปต่างประเทศ); confirm with the department admin which one applies.
 - Look for clashes in the user's calendar during the trip (teaching, grade deadlines, meetings) and mention them.
