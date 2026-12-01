@@ -60,6 +60,11 @@ If the requester *is* the head of department, the faculty's own approver writes 
 The faculty's e-Signature copy carries the verification footer on every page; upload the memo and its
 attachments as one PDF (see the e-Signature section of `SKILL.md`).
 
+## After the trip
+
+For option 1 claims, fares and other expenses with no receipt (taxi, motorcycle taxi, songthaew) go on a
+ใบรับรองการจ่ายเงิน บ.6-2: the `payment-certificate` skill fills it in.
+
 ## After signing
 
 Email the department admin (Gmail draft only) with the signed PDF and the editable .odt attached, cc the head
