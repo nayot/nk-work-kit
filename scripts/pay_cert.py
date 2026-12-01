@@ -5,7 +5,8 @@ pay_cert.py — fill in BUU's ใบรับรองการจ่ายเ�
     python3 pay_cert.py check SPEC.json               amounts, total, baht words, problems (prints JSON)
     python3 pay_cert.py fill SPEC.json OUT.xlsx [--pdf] [--png]
                                                       the filled form; --pdf also OUT.pdf (LibreOffice),
-                                                      --png also OUT-page1.png (pdftoppm) to check it
+                                                      --png also OUT-page1.png (pdftoppm) to check it;
+                                                      exit 1 if the PDF is not exactly one page
     python3 pay_cert.py words 1850.50                 Thai baht words
     python3 pay_cert.py where                         the template files
 
@@ -29,7 +30,8 @@ The person who paid signs the form by hand: ลงชื่อ stays blank. A si
 dots for the date of signing. Item dates in ISO form print as "30 พ.ย. 2569"; anything else prints as given.
 
 Writes only OUT.xlsx (and OUT.pdf / OUT-page1.png). Stdlib only. The template is edited at the XML level: the
-sheet's cells are replaced in place, four cell styles are appended (items and total: right-aligned and centred), and
+sheet's cells are replaced in place, four cell styles are appended (items and total: right-aligned and centred), the
+sheet is set to print on one page (34-15 is wider than A4 portrait at its margins), and
 every other part of the file (logo, borders, page set-up) is copied unchanged.
 """
 import json
@@ -234,6 +236,28 @@ def centred(old: str, new: str) -> str:
     return lead + " " * pad + new
 
 
+def fit_one_page(xml: str) -> str:
+    """Print the sheet on one page: 34-15's columns (83 characters) are wider than A4 portrait at its margins,
+    and LibreOffice spills column D and the end of the words line onto a second page (the untouched template
+    does the same). Sets fitToPage in sheetPr and fitToWidth/Height="1" on pageSetup, in the filled copy only."""
+    if re.search(r"<pageSetUpPr\b", xml):
+        xml = re.sub(r'<pageSetUpPr\b([^>]*?)\s*fitToPage="[^"]*"', r"<pageSetUpPr\1", xml)
+        xml = re.sub(r"<pageSetUpPr\b", '<pageSetUpPr fitToPage="1"', xml, count=1)
+    elif re.search(r"<sheetPr\b[^>]*/>", xml):
+        xml = re.sub(r"<sheetPr\b([^>]*)/>", r'<sheetPr\1><pageSetUpPr fitToPage="1"/></sheetPr>', xml, count=1)
+    elif "<sheetPr" in xml:
+        # Schema order inside sheetPr: tabColor, outlinePr, pageSetUpPr.
+        xml = xml.replace("</sheetPr>", '<pageSetUpPr fitToPage="1"/></sheetPr>', 1)
+    else:
+        xml = re.sub(r"(<worksheet\b[^>]*>)", r'\1<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>', xml, count=1)
+    m = re.search(r"<pageSetup\b[^>]*?/?>", xml)
+    if not m:
+        raise SystemExit("template has no <pageSetup>: cannot set one-page printing")
+    tag = re.sub(r'\s(fitToWidth|fitToHeight)="[^"]*"', "", m.group(0))
+    tag = tag.replace("<pageSetup", '<pageSetup fitToWidth="1" fitToHeight="1"', 1)
+    return xml[:m.start()] + tag + xml[m.end():]
+
+
 def keep_prefix(old: str, new: str, cut: str) -> str:
     """The template line's leading spaces (and label up to `cut`) followed by `new`."""
     lead = old[:len(old) - len(old.lstrip(" "))]
@@ -291,6 +315,7 @@ def fill(spec: dict, out: Path) -> dict:
     if d:
         xml = set_cell(xml, form["date"], centred(template_text(form["date"]), t(d)))
 
+    xml = fit_one_page(xml)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.name + ".part")
     with zipfile.ZipFile(tmp, "w") as zout:
@@ -374,8 +399,11 @@ def main() -> int:
         if "--pdf" in a or "--png" in a:
             pdf = to_pdf(Path(a[2]))
             res["pdf"], res["pages"] = str(pdf), pdf_pages(pdf)
-            if res["pages"] and res["pages"] != 1:
-                res["warnings"].append(f"the PDF has {res['pages']} pages, the form is one: check it")
+            if res["pages"] != 1:
+                print(json.dumps({**res, "ok": False, "error": f"the PDF has {res['pages']} pages, the form is "
+                                  "one: do not use it; check the descriptions and the template"},
+                                 ensure_ascii=False, indent=1))
+                return 1
             if "--png" in a:
                 res["png"] = str(to_png(pdf))
         print(json.dumps(res, ensure_ascii=False, indent=1))

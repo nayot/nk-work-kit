@@ -148,7 +148,7 @@ profile at `~/.local/share/buu-docnum/profile`, already outside the plugin.
 | `pay-sheet` | should work | tested (macOS) | should work |
 | `edu-claim` | tested (one claim, Nov 2026) | should work | should work |
 | `uniserv-project` | should work | tested (macOS, Nov 2026) | should work |
-| `payment-certificate` | form filling tested; PDF not yet (no Calc on the test server) | should work | should work |
+| `payment-certificate` | tested (both forms rendered, Dec 2026) | should work | should work |
 | `doc-number` | tested | should work | needs a graphical session |
 | `draft-memo` / `thai-memo` | tested | check the LibreOffice path | check the LibreOffice path |
 
