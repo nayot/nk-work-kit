@@ -1,7 +1,7 @@
 ---
 name: payment-certificate
 description: Fill in BUU's ใบรับรองการจ่ายเงิน (payment certificate) for an expense that has no receipt, or whose receipt does not meet the university's rules — form บ.6-2 for an expense in Thailand (taxi, motorcycle taxi, market stall, anyone who cannot issue a receipt; travel and training claims) and form 34-15 for a payment abroad where no receipt is issued or the receipt does not meet ข้อ 12 of BUU's payment regulation. Lists each item with its date and amount, the total and the total in Thai baht words, and the payer's name and position, as an .xlsx and a PDF to print and sign. Use when the user says "ไม่มีใบเสร็จ", "ใบเสร็จไม่สมบูรณ์", "ใบเสร็จไม่ครบ", "ใบรับรองการจ่ายเงิน", "บ.6-2", "บ.๖-๒", "แบบ 34-15", "no receipt", "the receipt is incomplete", "lost the receipt", or is putting together a travel, training or project claim with expenses that have no proper receipt.
-version: 1.0.0
+version: 1.0.1
 ---
 
 # ใบรับรองการจ่ายเงิน (no receipt / incomplete receipt)
@@ -57,7 +57,7 @@ missing from it and let the user decide with the finance officer; do not decide 
 3. Write SPEC.json in the claim's folder (not in the plugin), with `"total"` set to the total the user expects:
    `check` then catches a typing slip. Run `check`; fix every problem with the user.
 4. `fill … --pdf --png`. Look at the PNG: every item on its own row, nothing cut off at the column edge, the total
-   and the words right, one page. A `warnings` entry about a long description means: shorten the text with the
+   and the words right. The script refuses (exit 1) a PDF that is not exactly one page. A `warnings` entry about a long description means: shorten the text with the
    user and fill again.
 5. Give the user the PDF to print and sign (and the .xlsx if the finance office wants the file), and tell them
    what to attach behind it: whatever evidence exists (a booking, an e-wallet or bank record, a ticket, a

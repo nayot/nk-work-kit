@@ -117,6 +117,9 @@ with tempfile.TemporaryDirectory() as d:
         sheet = got.read(pc.SHEET).decode()
         style = lambda ref: re.search(rf'<c r="{ref}" s="(\d+)"', sheet).group(1)
         check(style("B8") == style("B10"), f"{form}: every description in the same 16 pt style")
+        check('<pageSetUpPr fitToPage="1"/></sheetPr>' in sheet and
+              re.search(r'<pageSetup fitToWidth="1" fitToHeight="1" paperSize="9"[^>]*r:id="rId1"/>', sheet),
+              f"{form}: printed on one page, the rest of pageSetup kept")
     # A base style with another child (protection) and applyAlignment="0" still gives well-formed, aligned copies.
     st = ('<styleSheet xmlns="%s"><cellXfs count="1"><xf numFmtId="0" fontId="0" applyAlignment="0" '
           'applyProtection="1"><alignment horizontal="left"/><protection locked="0"/></xf></cellXfs></styleSheet>' % pc.MAIN)
@@ -125,6 +128,13 @@ with tempfile.TemporaryDirectory() as d:
     check((a, b, xs.get("count"), len(xs)) == ("1", "2", "3", 3), "styles appended and counted")
     check([c.tag.split("}")[1] for c in xs[1]] == ["alignment", "protection"] and xs[1].get("applyAlignment") == "1"
           and xs[2].find("m:alignment", NS).get("horizontal") == "center", "alignment first, applied, protection kept")
+    # One-page printing whatever the sheetPr looks like, and never twice.
+    for before, want in [('<worksheet x="1"><dimension/>', '<worksheet x="1"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'),
+                         ('<sheetPr codeName="a"/>', '<sheetPr codeName="a"><pageSetUpPr fitToPage="1"/></sheetPr>'),
+                         ('<sheetPr><pageSetUpPr autoPageBreaks="0" fitToPage="0"/></sheetPr>',
+                          '<sheetPr><pageSetUpPr fitToPage="1" autoPageBreaks="0"/></sheetPr>')]:
+        got = pc.fit_one_page(before + '<pageSetup paperSize="9" fitToHeight="0"/></worksheet>')
+        check(want in got and got.count('fitToHeight="1"') == 1 and 'fitToHeight="0"' not in got, f"fit {before}")
     # Thai numerals on request: dates, amounts and the signing date, nothing left in Arabic in the filled cells.
     res = pc.fill({**ex, "numerals": "thai"}, d / "thai.xlsx")
     c = cells(d / "thai.xlsx")
