@@ -1,7 +1,7 @@
 ---
 name: thai-memo
-description: Activate this skill when the user asks to write, draft, or create a Thai official document — บันทึกข้อความ, บันทึกข้อความภายใน, หนังสือภายนอก, หนังสือราชการ, Thai government memo, Thai official letter, or any Thai administrative document, including the memos for an overseas trip (ขออนุมัติเดินทางไปต่างประเทศ, รายงานตัวกลับจากต่างประเทศ) and for permission to attend a seminar, training or meeting in Thailand (ขออนุญาตไปปฏิบัติงาน). Also activate when the user says "ร่างบันทึกข้อความ", "เขียนหนังสือ", "ขอแก้ไขเกรด" (grade correction memo), or similar Thai bureaucratic writing tasks. Also covers sending a finished PDF to BUU e-Signature (e-sign.buu.ac.th) for signing.
-version: 1.6.0
+description: Activate this skill when the user asks to write, draft, or create a Thai official document — บันทึกข้อความ, บันทึกข้อความภายใน, หนังสือภายนอก, หนังสือราชการ, Thai government memo, Thai official letter, or any Thai administrative document, including the memos for an overseas trip (ขออนุมัติเดินทางไปต่างประเทศ, รายงานตัวกลับจากต่างประเทศ) and for permission to attend a seminar, training or meeting in Thailand (ขออนุญาตไปปฏิบัติงาน). Also activate when the user says "ร่างบันทึกข้อความ", "เขียนหนังสือ", "ขอแก้ไขเกรด" (grade correction memo), or similar Thai bureaucratic writing tasks. Also covers sending a finished PDF to BUU e-Signature (e-sign.buu.ac.th) for signing, and downloading the signed PDF afterwards ("ดาวน์โหลดเอกสารที่ลงนามแล้ว", "download the signed document from e-sign").
+version: 1.7.0
 ---
 
 # Thai Official Document Skill
@@ -106,7 +106,7 @@ The name sits tight inside the brackets — `(ผู้ช่วยศาสต�
 
 # BUU e-Signature (e-sign.buu.ac.th)
 
-Use this when the user asks to upload a finished PDF for signing ("อัปโหลดขึ้น e-sign", "ส่งลงนาม", "upload to e-sign").
+Use this when the user asks to upload a finished PDF for signing ("อัปโหลดขึ้น e-sign", "ส่งลงนาม", "upload to e-sign"), or to download a signed one (see **Download the signed copy** below).
 
 Drive it with the **Chrome extension tools** (`mcp__claude-in-chrome__*`), not Playwright — the user's Chrome already holds the SSO session. Invoke the `claude-in-chrome` skill first.
 
@@ -138,6 +138,22 @@ Use `file_upload` with the file input's `ref`; never click a file input, which o
 From the document list, click the person-plus icon in the **ผู้ลงนาม** column (`/manageAssign/<id>`) → **เพิ่มผู้ลงนาม** → search with **ชื่อ and นามสกุล in separate fields** → green `+` on the matching row.
 
 The assignment saves immediately — there is no submit button. The document then shows as **รอลงนาม** with the signer's name.
+
+## Download the signed copy
+
+When the user asks for the signed PDF ("ดาวน์โหลดเอกสารที่ลงนามแล้ว", "เอาไฟล์ที่เซ็นแล้ว", "download the signed document"), use the script, not the browser. It signs in with the plugin's `.env` login (`ESIGN_USERNAME`/`ESIGN_PASSWORD`, else the `EDOC_` pair, as `pending-docs`), finds the document in **จัดการเอกสาร → อัปโหลดเอกสาร** (documents this account uploaded) and saves the PDF. It is read-only: it never signs, cancels or edits, and blocks those pages in its browser.
+
+```bash
+uv run "${CLAUDE_PLUGIN_ROOT}/scripts/esign_download.py" "<ชื่อเอกสาร>" --json [--out DIR] [--unsigned-ok]
+```
+
+If `CLAUDE_PLUGIN_ROOT` is not set, the script sits at `<plugin-root>/scripts/esign_download.py`.
+
+- The name: the exact ชื่อเอกสาร (a `/` in a document number may be typed; e-Signature stores it as `-`), or a part of it that matches **exactly one** document. Several matches come back as `matches` with their names: ask the user which one, then run again with the exact name. Never pick one yourself.
+- Saved to `--out`, default `~/Downloads`, as `<ชื่อเอกสาร>.pdf`; an existing file with other content is never overwritten.
+- A document that is not fully signed is refused with its `state` and `signers` (รอลงนาม: say who has not signed yet). Use `--unsigned-ok` only when the user wants the current, unsigned copy; that file is named `… (unsigned).pdf`. A cancelled (ยกเลิก) document is always refused.
+- Report the file, `pages` and `signature_fields`: the signed copy has one digital signature field per signer and the footer "ตรวจสอบได้ที่ (https://e-sign.buu.ac.th/verify)". A `warning` means e-Signature lists it as signed but the PDF has no signature field: say so.
+- Exit 3 is missing login settings (see `pending-docs` for the `.env`); exit 1 is a refusal or an error, quoted in `error`.
 
 ## What not to do
 

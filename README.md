@@ -7,7 +7,7 @@ Engineering, Burapha University.
 |---|---|
 | `draft-memo` / `thai-memo` | Draft **บันทึกข้อความภายใน** (`nai`, internal memo) and **หนังสือภายนอก** (`nok`, external letter) from LibreOffice OTT templates, exported to ODT/PDF |
 | `doc-number` | Request, list or cancel document numbers in the faculty's **ระบบขอเลขเอกสารอัตโนมัติ** |
-| `thai-memo` (e-Signature) | Upload a finished PDF to **BUU e-Signature** and assign a signer |
+| `thai-memo` (e-Signature) | Upload a finished PDF to **BUU e-Signature** and assign a signer; download the **signed PDF** afterwards (read-only, `esign_download.py`) |
 | `pending-docs` | Report what is still waiting in **eDoc** (หนังสือค้างรับ) and **e-Signature** (รอลงนาม) — read-only |
 | `edoc-digest` | Fetch unread **eDoc** documents and their PDFs, **ลงรับ** them, and write a summary report with important ones flagged and linked to their PDFs — never signs |
 | `e-leave` | Check leave balance and status in **BUU e-Leave**, and submit (ยื่นใบลา) or cancel leave requests with evidence attached — shows the rendered ใบลา and submits only after you approve it |
@@ -238,6 +238,18 @@ The `templates/` directory contains OTT files for Burapha University (BUU). To u
 The bundled templates carry the BUU letterhead, page styles and paragraph
 styles only — the body is intentionally empty, since `build_memo.py` replaces
 it with the document's own content.
+
+## Signed documents from e-Signature
+
+`scripts/esign_download.py` (used by the `thai-memo` skill) saves the signed PDF of a document you uploaded to
+**BUU e-Signature**. It signs in with the same `.env` login as `pending-docs`, finds the document in จัดการเอกสาร →
+อัปโหลดเอกสาร by its name (or a part matching exactly one document), and is read-only: pages that sign, cancel or
+edit are blocked in its browser. A document not yet fully signed is refused unless `--unsigned-ok` is given.
+
+```bash
+uv run scripts/esign_download.py "<ชื่อเอกสาร>" [--out DIR] [--unsigned-ok] [--json]   # default folder: ~/Downloads
+python3 scripts/esign_download_test.py                                              # offline tests
+```
 
 ## Pending documents
 
